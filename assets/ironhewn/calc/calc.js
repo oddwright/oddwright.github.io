@@ -24,6 +24,20 @@ export function weightForReps(oneRm, reps) {
   return reps <= 10 ? (ep + br) / 2 : ep * 0.65 + br * 0.35;
 }
 
+/** Reps you can likely do at `load` given a 1RM (inverse of weightForReps), as a fraction; 0 if n/a. */
+export function repsForWeight(oneRm, load) {
+  if (!(oneRm > 0) || !(load > 0)) return 0;
+  if (load >= oneRm) return 1;
+  // weightForReps falls as reps rise; past 36 reps Brzycki stops working
+  let lo = 1, hi = 36;
+  if (load <= weightForReps(oneRm, hi)) return hi;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (weightForReps(oneRm, mid) > load) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
 /** Percent of 1RM for a rep count (handy for program tables). */
 export const pctForReps = (reps) => weightForReps(100, reps) / 100;
 
@@ -50,12 +64,28 @@ export function plateBreakdown(total, bar, plates) {
   return { perSide: out, remainder: Math.round(side * 2 * 1000) / 1000, achievable: loaded };
 }
 
-/** Warm-up ladder towards a working weight. */
-export function warmupSets(working, { bar = 20, step = 2.5, equip = 'barbell', reps = 5 } = {}) {
+/**
+ * The nearest total these plates can make on this bar (as many of each plate as needed): the bar plus pairs of
+ * the smallest plate. Never less than the bar. With no plates, the bar.
+ */
+export function roundToPlates(total, bar, plates) {
+  const small = Math.min(...(plates || []).filter((p) => p > 0));
+  if (!Number.isFinite(small) || !(total > bar)) return bar;
+  return Math.round((bar + roundTo(total - bar, small * 2)) * 1000) / 1000;
+}
+
+const BAR_LOADED = new Set(['barbell', 'smith', 'trap_bar']);
+
+/**
+ * Warm-up ladder towards a working weight. `plates` (the gym's, same unit as the weights): bar-loaded warm-ups
+ * round to what those plates make on that bar, so a gym without small plates gets loads it can build.
+ */
+export function warmupSets(working, { bar = 20, step = 2.5, equip = 'barbell', reps = 5, plates = null } = {}) {
   if (!working || working <= 0) return [];
-  const round = (v) => Math.max(equip === 'barbell' ? bar : step, roundTo(v, step));
+  const byPlates = plates?.length && BAR_LOADED.has(equip);
+  const round = byPlates ? (v) => roundToPlates(v, bar, plates) : (v) => Math.max(equip === 'barbell' ? bar : step, roundTo(v, step));
   let scheme;
-  if (equip === 'barbell' || equip === 'smith' || equip === 'trap_bar') {
+  if (BAR_LOADED.has(equip)) {
     scheme = working < bar * 2
       ? [[0, 10], [0.6, 5]]
       : working < bar * 3.5

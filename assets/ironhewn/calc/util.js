@@ -61,7 +61,7 @@ export function fmtDate(t, opts = {}) {
     if (days === 1) return 'Yesterday';
     if (days > 1 && days < 7) return WD[d.getDay()];
   }
-  const y = d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : '';
+  const y = opts.year || d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : '';
   return `${opts.weekday ? WD[d.getDay()] + ', ' : ''}${MONTHS[d.getMonth()]} ${d.getDate()}${y}`;
 }
 

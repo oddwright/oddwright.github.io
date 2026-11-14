@@ -230,9 +230,11 @@ export function levelInfo(xp) {
 export const TITLES = [
   // no metal names here: those belong to the rank tiers
   [1, 'Fresh Ore'], [3, 'Spark'], [5, 'Apprentice'], [10, 'Journeyman'], [15, 'Toolsmith'],
-  [20, 'Armourer'], [25, 'Bladesmith'], [30, 'Master Smith'], [40, 'Forgemaster'],
+  [20, 'Armorer'], [25, 'Bladesmith'], [30, 'Master Smith'], [40, 'Forgemaster'],
   [50, 'Forge Lord'], [65, 'Titan'], [80, 'Mythic'], [100, 'Legend of the Forge'],
 ];
+/** Old spellings still saved and synced by builds up to 2.0.0 (24) and 2.0.0-beta22 (28) → today's title. */
+export const RENAMED_TITLES = new Map([['Armourer', 'Armorer']]);
 export function titleFor(level) {
   let t = TITLES[0][1];
   for (const [l, name] of TITLES) if (level >= l) t = name;
