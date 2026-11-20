@@ -31,6 +31,15 @@ export function dayKey(t = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/**
+ * How long a saved workout took, in ms: start to end less the time it sat paused (IR-105). The start and end stay the
+ * real clock times; only the length leaves the pauses out. A workout with no end (imported) is 0 long.
+ */
+export const workoutMs = (w) => Math.max(0, (w.end || w.start) - w.start - (w.pausedMs || 0));
+
+/** The running workout's clock in ms at `t`: stopped while it's paused, and without the pauses before. */
+export const elapsedMs = (a, t = Date.now()) => Math.max(0, (a.end || a.pausedAt || t) - a.start - (a.pausedMs || 0));
+
 export function fmtDuration(sec, long = false) {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;

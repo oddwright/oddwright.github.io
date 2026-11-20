@@ -111,11 +111,11 @@ export function boardE1rm(set, type, bw) {
   return e1rm(load, r);
 }
 
-/** Where a workout came from: live | import_strong | import_hevy | backup | calibration. */
+/** Where a workout came from: live | import_strong | import_hevy | import_fitnotes | backup | calibration. */
 export function sourceOf(w) {
   if (w.source) return w.source;
   if (w.calibration) return 'calibration';
-  if (w.imported) return w.imported === 'hevy' ? 'import_hevy' : 'import_strong';
+  if (w.imported) return w.imported === 'hevy' || w.imported === 'fitnotes' ? `import_${w.imported}` : 'import_strong';
   return 'live';
 }
 
@@ -403,7 +403,7 @@ export function scoreUser({ workouts = [], profile = {}, body = [], info, tz, no
 
   // live & synced in time → board value; live (late) or imported → history only
   const inTime = (r) => r.src === 'live' && !(isNum(r.received) && r.received - r.end > HEAT.lateHours * HOUR);
-  const isBase = (r) => r.src === 'live' || r.src === 'import_strong' || r.src === 'import_hevy';
+  const isBase = (r) => r.src === 'live' || /^import_/.test(r.src);
 
   // per-exercise sessions, in time order
   const sessions = new Map();
