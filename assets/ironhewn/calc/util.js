@@ -57,6 +57,11 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const monthName = (i) => MONTHS[i];
 /** "Oct 13" in the lifter's locale ("13 Oct" in the UK): never the ambiguous 13/10 or 10/13. */
 export const shortDate = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+/**
+ * A chart's date label: "Oct 13", or "Oct 2025" when the chart covers more than about a year, where day labels with no
+ * year read as one year ("Dec 23 · Jul 9 · Nov 24" for three years of Forge Score). `span`: the chart's range in ms.
+ */
+export const chartDate = (t, span = 0) => (span > 330 * DAY ? new Date(t).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : shortDate(t));
 /** "Tue, Oct 20" for screen readers. */
 export const dayName = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 export const weekdayName = (i) => WD[i];

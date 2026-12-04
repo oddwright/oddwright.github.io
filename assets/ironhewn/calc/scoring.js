@@ -111,13 +111,16 @@ export function boardE1rm(set, type, bw) {
   return e1rm(load, r);
 }
 
-/** Where a workout came from: live | import_strong | import_hevy | import_fitnotes | backup | calibration. */
+/** Where a workout came from: live | import_strong | import_hevy | import_fitnotes | import_fitbod | import_jefit | backup | calibration. */
 export function sourceOf(w) {
   if (w.source) return w.source;
   if (w.calibration) return 'calibration';
-  if (w.imported) return w.imported === 'hevy' || w.imported === 'fitnotes' ? `import_${w.imported}` : 'import_strong';
+  if (w.imported) return IMPORT_APPS.includes(w.imported) ? `import_${w.imported}` : 'import_strong';
   return 'live';
 }
+
+// apps an imported workout can come from (Strong's older imports were tagged imported: true)
+const IMPORT_APPS = ['hevy', 'fitnotes', 'fitbod', 'jefit'];
 
 // ── dates (league weeks are Monday-based in LEAGUE_TZ; daily caps use the lifter's own zone)
 
