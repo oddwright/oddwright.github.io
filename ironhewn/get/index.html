@@ -82,7 +82,25 @@ footer .tm{margin:18px 0 0;font-size:12px;color:var(--t3)}
 
 body{min-height:100vh;display:grid;place-items:center;text-align:center}main{padding:48px 22px}
 .lede{max-width:320px;margin:14px auto 0}.note{font-size:14px;color:var(--t2);margin-top:30px}.stores{margin-top:14px}html[data-os=other] .note{display:none}
-</style></head>
+</style><script>(function (w, d, n, l) {
+w.ihHit = function () {};
+if (l.hostname !== "oddwright.github.io" || n.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse/i.test(n.userAgent)) return;
+var ref = '', q = new URLSearchParams(l.search), own = (q.get('src') || q.get('utm_source') || '').toLowerCase();
+try { ref = new URL(d.referrer).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) {  }
+var inside = ref === l.hostname, known = /(?:^|\.)(instagram|tiktok|threads|facebook|youtube|reddit|google|bing|duckduckgo|yahoo)\./.exec(ref + '.');
+var s = /^[a-z0-9_-]{1,24}$/.test(own) ? own : inside ? 'site' : known ? known[1] : /^[a-z0-9.-]{1,60}$/.test(ref) ? ref : 'direct';
+var u = n.userAgent, o = /Android/i.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1) ? 'ios' : 'other';
+var p = (l.pathname.replace(/(index)?\.html$/, '') || '/').toLowerCase();
+w.ihHit = function (k) {
+try { n.sendBeacon("https://aimytcbnpolwlhhwferq.supabase.co/rest/v1/rpc/log_visit?apikey=sb_publishable_oflsI8D_To7ZGz-qYsg0Qg_VdxYyZYZ", JSON.stringify({ p: p, k: k, s: s, o: o })); } catch (e) {  }
+};
+var nav = w.performance && w.performance.getEntriesByType && w.performance.getEntriesByType('navigation')[0];
+if (!nav || (nav.type !== 'reload' && nav.type !== 'back_forward')) w.ihHit(inside ? 'page' : 'visit');
+d.addEventListener('click', function (e) {
+var a = e.target.closest && e.target.closest('a[href]'), h = a ? a.hostname : '';
+if (h === 'apps.apple.com') w.ihHit('app_store'); else if (h === 'play.google.com') w.ihHit('google_play');
+}, true);
+})(window, document, navigator, location);</script></head>
 <body><main>
  <a href="/ironhewn/"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><defs><linearGradient id="lg72" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFA23A"/><stop offset="1" stop-color="#FF5A1F"/></linearGradient></defs>
 <path d="M32 6.5 54 19.2v25.6L32 57.5 10 44.8V19.2z" fill="url(#lg72)" stroke="url(#lg72)" stroke-width="5" stroke-linejoin="round"/>
@@ -103,5 +121,5 @@ var a="https://apps.apple.com/us/app/id6825953179?"+'ct='+s+(c?'-'+c:'')+'&mt=8'
 g="https://play.google.com/store/apps/details?id=app.ironhewn&referrer="+encodeURIComponent('utm_source='+s+'&utm_medium='+M[s]+(c?'&utm_campaign='+c:''));
 document.querySelectorAll('.store.as,.also.android').forEach(function(e){e.href=a});
 document.querySelectorAll('.store.gp,.also.ios').forEach(function(e){e.href=g});
-var os=document.documentElement.dataset.os;location.replace(os==='ios'?a:os==='android'?g:'/ironhewn/')})()</script>
+var os=document.documentElement.dataset.os;if(os!=='other')window.ihHit&&ihHit(os==='ios'?'app_store':'google_play');location.replace(os==='ios'?a:os==='android'?g:'/ironhewn/')})()</script>
 </body></html>

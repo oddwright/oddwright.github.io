@@ -11,13 +11,31 @@ p,li{color:#D9D6D0}small,.muted{color:var(--t2)}ul{padding-left:1.2em}li{margin:
 .card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0}
 nav.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--t2);font-weight:600}
-</style></head>
+</style><script>(function (w, d, n, l) {
+w.ihHit = function () {};
+if (l.hostname !== "oddwright.github.io" || n.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse/i.test(n.userAgent)) return;
+var ref = '', q = new URLSearchParams(l.search), own = (q.get('src') || q.get('utm_source') || '').toLowerCase();
+try { ref = new URL(d.referrer).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) {  }
+var inside = ref === l.hostname, known = /(?:^|\.)(instagram|tiktok|threads|facebook|youtube|reddit|google|bing|duckduckgo|yahoo)\./.exec(ref + '.');
+var s = /^[a-z0-9_-]{1,24}$/.test(own) ? own : inside ? 'site' : known ? known[1] : /^[a-z0-9.-]{1,60}$/.test(ref) ? ref : 'direct';
+var u = n.userAgent, o = /Android/i.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1) ? 'ios' : 'other';
+var p = (l.pathname.replace(/(index)?\.html$/, '') || '/').toLowerCase();
+w.ihHit = function (k) {
+try { n.sendBeacon("https://aimytcbnpolwlhhwferq.supabase.co/rest/v1/rpc/log_visit?apikey=sb_publishable_oflsI8D_To7ZGz-qYsg0Qg_VdxYyZYZ", JSON.stringify({ p: p, k: k, s: s, o: o })); } catch (e) {  }
+};
+var nav = w.performance && w.performance.getEntriesByType && w.performance.getEntriesByType('navigation')[0];
+if (!nav || (nav.type !== 'reload' && nav.type !== 'back_forward')) w.ihHit(inside ? 'page' : 'visit');
+d.addEventListener('click', function (e) {
+var a = e.target.closest && e.target.closest('a[href]'), h = a ? a.hostname : '';
+if (h === 'apps.apple.com') w.ihHit('app_store'); else if (h === 'play.google.com') w.ihHit('google_play');
+}, true);
+})(window, document, navigator, location);</script></head>
 <body><main><a class="brand" href="/ironhewn/"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg26" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFA23A"/><stop offset="1" stop-color="#FF5A1F"/></linearGradient></defs>
 <path d="M32 6.5 54 19.2v25.6L32 57.5 10 44.8V19.2z" fill="url(#lg26)" stroke="url(#lg26)" stroke-width="5" stroke-linejoin="round"/>
 <path d="M32 15.5c1.6 6.2 8.6 9.7 8.6 18.6 0 6.3-4 10.6-8.6 10.6s-8.6-4-8.6-9.6c0-4.6 2.4-7.4 4.8-9.8.1 3.1 1.6 5.4 3.6 6-1-5.2-.6-10.9.2-15.8z" fill="#0C0D10"/>
 <path d="M32 33.5c1.3 2.4 3.4 3.8 3.4 6.6 0 2.3-1.5 3.9-3.4 3.9s-3.4-1.5-3.4-3.7c0-2.6 2.6-4.1 3.4-6.8z" fill="url(#lg26)"/></svg><b>IRONHEWN</b> · Oddwright</a>
 <h1>Privacy Policy</h1>
-<p class="muted">Ironhewn · Last updated November 18, 2026</p>
+<p class="muted">Ironhewn · Last updated December 26, 2026</p>
 <p>Ironhewn is made by Oddwright, operated by Genaro Gonzalez (“we”, “us”). This policy explains what data the Ironhewn app collects, how we use it, and the choices you have. Questions: <a href="mailto:oddwright.support@gmail.com">oddwright.support@gmail.com</a>.</p>
 <div class="card"><strong>The short version.</strong> Your training log lives on your phone. If you create an account, it’s backed up to our servers so you can restore it or use it on another phone. Data from Apple Health and Health Connect stays on your phone, apart from the few things described below. The AI coach only receives your data if you agree to it. If you join leagues or add friends, other lifters see your username, level title and scores, and your followers see short summaries of your workouts. Nobody sees your body stats, health data or training times. We don’t sell your data, show ads, or use tracking or advertising tools.</div>
 <h2>What we collect and why</h2>
@@ -97,6 +115,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border-bottom:1
 <li>They’re kept for 13 months, used only to improve the app, and never sold or shared.</li>
 <li>Turn them off anytime: <strong>Settings → Data → Share anonymous usage counts</strong>. Turning them off also deletes the ID on your phone.</li>
 </ul>
+<h3>Our website</h3>
+<p>On these web pages we count visits: which page was opened, which site linked to it, whether it was on an iPhone, an Android phone or something else, and taps on the store buttons. We keep only daily totals. There are <strong>no cookies</strong>, nothing is stored in your browser, the totals can’t be tied to you, and we don’t store your IP address with them. They’re kept for 13 months.</p>
 <h3>What we don’t collect</h3>
 <p>No advertising IDs, no third-party analytics, no location, no contacts, and no tracking across other apps or websites.</p>
 <h2>Who we share data with</h2>

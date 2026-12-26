@@ -192,7 +192,25 @@ html[data-unit=kg] .lbonly{display:none}html:not([data-unit=kg]) .kgonly{display
 @media (min-width:960px){.calc{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start}.res{position:sticky;top:16px}.sec{padding:96px 0}}
 @media (max-width:380px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.rk img{display:none}}
 @media (prefers-reduced-motion:reduce){.shine{animation:none}}
-</style></head>
+</style><script>(function (w, d, n, l) {
+w.ihHit = function () {};
+if (l.hostname !== "oddwright.github.io" || n.webdriver || /bot|crawl|spider|slurp|headless|preview|lighthouse/i.test(n.userAgent)) return;
+var ref = '', q = new URLSearchParams(l.search), own = (q.get('src') || q.get('utm_source') || '').toLowerCase();
+try { ref = new URL(d.referrer).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) {  }
+var inside = ref === l.hostname, known = /(?:^|\.)(instagram|tiktok|threads|facebook|youtube|reddit|google|bing|duckduckgo|yahoo)\./.exec(ref + '.');
+var s = /^[a-z0-9_-]{1,24}$/.test(own) ? own : inside ? 'site' : known ? known[1] : /^[a-z0-9.-]{1,60}$/.test(ref) ? ref : 'direct';
+var u = n.userAgent, o = /Android/i.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1) ? 'ios' : 'other';
+var p = (l.pathname.replace(/(index)?\.html$/, '') || '/').toLowerCase();
+w.ihHit = function (k) {
+try { n.sendBeacon("https://aimytcbnpolwlhhwferq.supabase.co/rest/v1/rpc/log_visit?apikey=sb_publishable_oflsI8D_To7ZGz-qYsg0Qg_VdxYyZYZ", JSON.stringify({ p: p, k: k, s: s, o: o })); } catch (e) {  }
+};
+var nav = w.performance && w.performance.getEntriesByType && w.performance.getEntriesByType('navigation')[0];
+if (!nav || (nav.type !== 'reload' && nav.type !== 'back_forward')) w.ihHit(inside ? 'page' : 'visit');
+d.addEventListener('click', function (e) {
+var a = e.target.closest && e.target.closest('a[href]'), h = a ? a.hostname : '';
+if (h === 'apps.apple.com') w.ihHit('app_store'); else if (h === 'play.google.com') w.ihHit('google_play');
+}, true);
+})(window, document, navigator, location);</script></head>
 <body>
 <a class="skip" href="#calculator">Skip to the calculator</a>
 <div class="top"><div class="wrap">
