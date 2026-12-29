@@ -88,12 +88,14 @@ export function fmtTime(t) {
   return `${h}:${m}${ap}`;
 }
 
+/** "5h ago" within a day, then by the calendar: on Sunday, Friday evening is 2 days ago, not the 1 that 40 hours make (R6-36). */
 export function timeAgo(t) {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return 'just now';
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  const d = Math.floor(s / 86400);
+  const noon = (x) => new Date(x).setHours(12, 0, 0, 0);
+  const d = Math.max(1, Math.round((noon(Date.now()) - noon(t)) / 86400e3));   // the day the clocks go back has 25 hours
   if (d < 14) return `${d}d ago`;
   if (d < 60) return `${Math.floor(d / 7)}w ago`;
   return `${Math.floor(d / 30)}mo ago`;

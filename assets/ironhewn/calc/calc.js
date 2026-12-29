@@ -3,16 +3,20 @@
 
 import { isNum } from './util.js';
 
-/** Estimated one-rep max. Averages Epley and Brzycki (they bracket each other
- *  well in the 2–10 rep range). RPE stays out: PRs and ranks compare sets logged with and
- *  without it, so reps in reserve would read as a stronger lift. */
+/** Up to here the two formulas are averaged; they give the same number at 10 reps, so nothing jumps there. */
+const BOTH_TO = 10;
+
+/** Estimated one-rep max. Averages Epley and Brzycki up to 10 reps (they bracket each other well there), and is
+ *  Epley's alone above: Brzycki runs off to infinity near 37 reps, which made a light set of 30 worth three times its
+ *  weight (IR-154). On the bench, Epley is within 3% of what people were measured to lift for 14 and 20 reps and within
+ *  6% at 33 and 40 (Reynolds 2006, doi:10.1519/R-15304.1; Nuzzo 2024, doi:10.1007/s40279-023-01937-7).
+ *  RPE stays out: PRs and ranks compare sets logged with and without it, so reps in reserve would read as a
+ *  stronger lift. */
 export function e1rm(weight, reps) {
   if (!isNum(weight) || !isNum(reps) || weight <= 0 || reps <= 0) return 0;
-  const r = reps;
-  if (r <= 1) return weight;
-  const epley = weight * (1 + r / 30);
-  const brzycki = r < 37 ? weight * (36 / (37 - r)) : epley;
-  return r <= 10 ? (epley + brzycki) / 2 : epley * 0.65 + brzycki * 0.35;
+  if (reps <= 1) return weight;
+  const epley = weight * (1 + reps / 30);
+  return reps <= BOTH_TO ? (epley + weight * (36 / (37 - reps))) / 2 : epley;
 }
 
 /** Weight you can likely move for `reps` given a 1RM (inverse of e1rm). */
@@ -20,16 +24,15 @@ export function weightForReps(oneRm, reps) {
   if (!oneRm || reps <= 0) return 0;
   if (reps === 1) return oneRm;
   const ep = oneRm / (1 + reps / 30);
-  const br = reps < 37 ? (oneRm * (37 - reps)) / 36 : ep;
-  return reps <= 10 ? (ep + br) / 2 : ep * 0.65 + br * 0.35;
+  return reps <= BOTH_TO ? (ep + (oneRm * (37 - reps)) / 36) / 2 : ep;
 }
 
 /** Reps you can likely do at `load` given a 1RM (inverse of weightForReps), as a fraction; 0 if n/a. */
 export function repsForWeight(oneRm, load) {
   if (!(oneRm > 0) || !(load > 0)) return 0;
   if (load >= oneRm) return 1;
-  // weightForReps falls as reps rise; past 36 reps Brzycki stops working
-  let lo = 1, hi = 36;
+  // weightForReps falls as reps rise
+  let lo = 1, hi = 100;
   if (load <= weightForReps(oneRm, hi)) return hi;
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;
@@ -51,17 +54,38 @@ export function roundTo(v, step) {
   return Math.round(v / step) * step;
 }
 
-/** Greedy plate breakdown for ONE side of the bar. */
+/**
+ * Plates for ONE side of the bar: the biggest first, and when that leaves a rest, the fewest plates that come closest
+ * without going over (15 a side from 10s and 15s, not 10 and a rest; IR-158).
+ */
 export function plateBreakdown(total, bar, plates) {
-  const sorted = [...plates].sort((a, b) => b - a);
+  const sorted = [...plates].filter((p) => p > 0).sort((a, b) => b - a);
   let side = (total - bar) / 2;
   if (side < 0) return { perSide: [], remainder: total - bar, achievable: bar };
-  const out = [];
+  let out = [];
   for (const p of sorted) {
     while (side >= p - 1e-9) { out.push(p); side -= p; }
   }
+  if (side > 1e-9) {
+    const best = closest((total - bar) / 2, sorted);
+    if (best && best.rest < side - 1e-9) { out = best.out; side = best.rest; }
+  }
   const loaded = out.reduce((a, b) => a + b, 0) * 2 + bar;
   return { perSide: out, remainder: Math.round(side * 2 * 1000) / 1000, achievable: loaded };
+}
+
+/** The most these plates (as many of each as needed) make up to `side`, in the fewest plates: { out, rest }. */
+function closest(side, sorted) {
+  const g = (v) => Math.round(v * 100), top = Math.floor(side * 100 + 1e-6);   // whole hundredths: 1.25 kg is 125
+  if (top > 100000) return null;
+  const n = new Array(top + 1).fill(Infinity), from = new Array(top + 1).fill(0);
+  n[0] = 0;
+  for (let v = 1; v <= top; v++) for (const p of sorted) if (g(p) > 0 && g(p) <= v && n[v - g(p)] + 1 < n[v]) { n[v] = n[v - g(p)] + 1; from[v] = p; }
+  let v = top;
+  while (n[v] === Infinity) v--;
+  const out = [], rest = side - v / 100;
+  while (v > 0) { out.push(from[v]); v -= g(from[v]); }
+  return { out: out.sort((a, b) => b - a), rest };
 }
 
 /**
@@ -78,17 +102,18 @@ const BAR_LOADED = new Set(['barbell', 'smith', 'trap_bar']);
 
 /**
  * Warm-up ladder towards a working weight. `plates` (the gym's, same unit as the weights): bar-loaded warm-ups
- * round to what those plates make on that bar, so a gym without small plates gets loads it can build.
+ * round to what those plates make on that bar, so a gym without small plates gets loads it can build. `straight`: the
+ * straight bar's weight, which sets how many sets there are (a light Smith bar doesn't make a light squat a heavy one).
  */
-export function warmupSets(working, { bar = 20, step = 2.5, equip = 'barbell', reps = 5, plates = null } = {}) {
+export function warmupSets(working, { bar = 20, straight = bar, step = 2.5, equip = 'barbell', reps = 5, plates = null } = {}) {
   if (!working || working <= 0) return [];
   const byPlates = plates?.length && BAR_LOADED.has(equip);
-  const round = byPlates ? (v) => roundToPlates(v, bar, plates) : (v) => Math.max(equip === 'barbell' ? bar : step, roundTo(v, step));
+  const round = byPlates ? (v) => roundToPlates(v, bar, plates) : (v) => Math.max(equip === 'barbell' || equip === 'ez_bar' ? bar : step, roundTo(v, step));
   let scheme;
   if (BAR_LOADED.has(equip)) {
-    scheme = working < bar * 2
+    scheme = working < straight * 2
       ? [[0, 10], [0.6, 5]]
-      : working < bar * 3.5
+      : working < straight * 3.5
         ? [[0, 10], [0.5, 5], [0.7, 3], [0.85, 1]]
         : [[0, 10], [0.4, 5], [0.55, 4], [0.7, 3], [0.8, 2], [0.9, 1]];
   } else {

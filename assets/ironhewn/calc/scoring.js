@@ -12,7 +12,7 @@
 // Personal ranks in the app keep their own (more generous) rules in progress.js; only setPerf moved here.
 
 import { e1rm, effectiveLoad, WEIGHTED_TYPES } from './calc.js';
-import { thresholds, levelFrom, hasStandard, PATTERNS, STANDARDS_VERSION } from './ranks.js';
+import { thresholds, levelFrom, hasStandard, forgeLevel, STANDARDS_VERSION } from './ranks.js';
 import { isNum, DAY, HOUR } from './util.js';
 
 export { STANDARDS_VERSION };
@@ -488,11 +488,7 @@ function boardFor({ list, sessions, now, accountCreatedAt, inTime, bprof }) {
   }
   const vals = Object.values(byPattern);
   const patterns = vals.length;
-  let L = 0;
-  if (patterns) {
-    const tot = vals.reduce((a, v) => a + v.L, 0);
-    L = (tot + (PATTERNS.length - patterns) * (tot / patterns) * 0.5) / PATTERNS.length;
-  }
+  const L = forgeLevel(vals.map((v) => v.L));
   let reason = null;
   if (isNum(accountCreatedAt) && now - accountCreatedAt < BOARD.minAccountDays * DAY) reason = 'account_age';
   else if (live30 < BOARD.minLiveWorkouts30d) reason = 'few_workouts';

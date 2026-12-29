@@ -152,6 +152,21 @@ export function valueForLevel(L, t) {
   return t[i] + (L - 1 - i) * (t[i + 1] - t[i]);
 }
 
+/**
+ * The Forge level: the average of the best level in each kind of movement (`Ls`), a missing kind counting as half the
+ * others' average so one strong lift isn't everything. A weak first try at a new kind never lowers it (IR-156): it's
+ * the best such average over the kinds they're strongest in, so adding a lift can only leave it or raise it.
+ */
+export function forgeLevel(Ls) {
+  const n = PATTERNS.length;
+  let tot = 0, best = 0;
+  [...Ls].sort((a, b) => b - a).forEach((L, i) => {
+    tot += L;
+    best = Math.max(best, (tot + (n - i - 1) * (tot / (i + 1)) * 0.5) / n);
+  });
+  return best;
+}
+
 export const LEVEL_NAMES = ['Just starting', 'Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite', 'World Class'];
 
 // ── Metal rank tiers
@@ -195,9 +210,19 @@ export function rankOf(L) {
   };
 }
 
-/** Level name shown beside a rank: from its tier, so one rank never reads as two levels. */
-const TIER_LEVEL = { rust: 0, copper: 1, bronze: 1, iron: 2, steel: 2, silver: 3, gold: 3, platinum: 4, titanium: 4, orichalcum: 5 };
-export const rankLevelName = (rank) => (rank?.tier?.id === 'starforged' ? LEVEL_NAMES[rank.L >= 6 ? 6 : 5] : LEVEL_NAMES[TIER_LEVEL[rank?.tier?.id] ?? 0]);
+/**
+ * Level name shown beside a rank: the last level reached, by the same rule as the row of levels under a lift. It went by
+ * the metal, so a Platinum III of 379 read "Advanced" above a row with Advanced (400) still to come (R6-11). It goes by
+ * the score shown beside it, which is rounded: 299.6 reads 300, and 300 is Intermediate.
+ */
+export const levelReached = (L) => Math.min(LEVEL_NAMES.length - 1, Math.max(0, Math.floor(strengthScore(L) / 100)));
+export const levelName = (L) => LEVEL_NAMES[levelReached(L)];
+export const rankLevelName = (rank) => levelName(rank?.L);
+/** The levels a metal spans: "Novice – Intermediate" ("Just starting to Beginner" read as one phrase), or one when it lies within one. */
+export function tierLevels(t) {
+  const lo = levelName(t.min), hi = levelName((TIERS[TIERS.indexOf(t) + 1]?.min ?? 7) - .01);
+  return lo === hi ? lo : `${lo} – ${hi}`;
+}
 
 export const UNRANKED = { tier: { id: 'unranked', name: 'Unranked', c: ['#24272E', '#3A3F49', '#5A606C'], ink: '#C9CED6' }, idx: -1, div: null, label: 'Unranked', step: -1, progress: 0, next: null, L: 0 };
 
